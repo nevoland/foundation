@@ -10,4 +10,8 @@ observeDarkMode((isDark) => {
   getGlobal().document?.body.classList[isDark ? "add" : "remove"]("dark");
 });
 
-render(<App />, getGlobal().document?.getElementById("app")!);
+const appElement = getGlobal().document?.getElementById("app");
+
+if (appElement != null) {
+  render(<App />, appElement);
+}

@@ -2,9 +2,9 @@ import { getGlobal } from "@nevoland/get-global";
 import { usePromise } from "realue";
 import { EMPTY_ARRAY } from "unchangeable";
 
-import { useMemo } from "../dependencies.js";
-
 import { add } from "#lib";
+
+import { useMemo } from "../dependencies.js";
 
 export type ServerProps = {};
 

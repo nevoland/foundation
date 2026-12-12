@@ -24,7 +24,9 @@ async function listDirectories(directory) {
       continue;
     }
 
-    directories.push(...(await listDirectories(resolve(directory, entry.name))));
+    directories.push(
+      ...(await listDirectories(resolve(directory, entry.name))),
+    );
   }
 
   return directories;

@@ -12,7 +12,8 @@
 - [Vite](https://vitejs.dev)
 - [Vitest](https://vitest.dev)
 - [TypeScript](https://www.typescriptlang.org)
-- [Prettier](https://prettier.io)
+- [Oxlint](https://oxc.rs/docs/guide/usage/linter)
+- [Oxfmt](https://oxc.rs/docs/guide/usage/formatter)
 - [Tailwind](https://tailwindcss.com)
 - [Typedoc](https://typedoc.org)
 - [NVM](https://github.com/nvm-sh/nvm)
@@ -24,6 +25,7 @@
 - `nvm install`
 - `cp .env.template .env.local`
 - `npm install`
+- Install the Oxc extension in your editor to format and fix files on save: the recommended extensions in VS Code, or [Oxc](https://zed.dev/extensions/oxc) in Zed
 
 ## Library mode
 
