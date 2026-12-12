@@ -17,5 +17,6 @@ export default defineConfig({
   sortPackageJson: false,
   sortTailwindcss: {
     functions: ["clsx"],
+    stylesheet: "./src/client/main.css",
   },
 });

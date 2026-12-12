@@ -1,10 +1,11 @@
 import { resolve } from "node:path";
 
 import preact from "@preact/preset-vite";
-import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
+import { defaultClientConditions, defineConfig } from "vite";
 import moduleList from "vite-plugin-module-list";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: "/",
   build: {
     emptyOutDir: true,
@@ -46,7 +47,11 @@ export default defineConfig({
       rootPath: resolve("src/client/tools"),
     }),
     preact(),
+    tailwindcss(),
   ],
   publicDir: "src/public",
+  resolve: {
+    conditions: [...defaultClientConditions, mode],
+  },
   root: "src/client",
-});
+}));
