@@ -48,13 +48,10 @@
     "format": "oxfmt --check",
     "format:fix": "oxfmt",
     "lint": "oxlint && tsc --noEmit --project tsconfig.json",
-    "lint:fix": "oxlint --fix && oxfmt",
-    "release:init": "npm publish --access=public",
-    "release:patch": "npm version patch && git push origin --follow-tags && npm publish",
-    "release:minor": "npm version minor && git push origin --follow-tags && npm publish",
-    "release:major": "npm version major && git push origin --follow-tags && npm publish",
-    "release:alpha": "npm version prerelease --preid=alpha && git push origin --follow-tags && npm publish --tag=next",
-    "release:beta": "npm version prerelease --preid=beta && git push origin --follow-tags && npm publish --tag=next"
+    "lint:fix": "oxlint --fix && oxfmt"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "devDependencies": {
     "@nevoland/get-global": "^2.1.0",

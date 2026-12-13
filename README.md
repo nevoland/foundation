@@ -5,7 +5,7 @@
 <!-- Delete start -->
 
 > To use this template, clone this repository and rename all "Foundation" instances to the name of your library.
-> Set this package to "public" before publishing it.
+> To publish it as a package, follow [Automatic release](#automatic-release).
 
 ### Uses
 
@@ -42,7 +42,7 @@ To serve it from a local server, allow its origin with `CORS_ORIGINS=https://<ow
 
 ## Tests
 
-The "Checks" workflow runs `npm test` (lint, format check and unit tests) when a pull request is opened and on every push to it. A new push cancels the run still in progress for the same pull request. It does not run when the pull request only changes Markdown files, `doc/`, `.vscode/`, `.zed/`, the demo workflows or `typedoc.config.cjs`. To run it again, use "Re-run all jobs" on its run or in the pull request's Checks tab.
+The "Checks" workflow runs `npm test` (lint, format check and unit tests) when a pull request is opened and on every push to it. A new push cancels the run still in progress for the same pull request. It does not run when the pull request only changes Markdown files, `doc/`, `.vscode/`, `.zed/`, the demo and package workflows, or `typedoc.config.cjs`. To run it again, use "Re-run all jobs" on its run or in the pull request's Checks tab.
 
 ## Library mode
 
@@ -82,19 +82,25 @@ Import exported library items from the `"#lib"` alias:
 import { add } from "#lib";
 ```
 
-### Build and publish the library
+### Build the library
 
 - `npm run build:lib`
-- Set the `private` property to `false` in [package.json](./package.json)
-- `npm run release:init`
 
-#### Release subsequent versions using either
+### Automatic release
 
-- `npm run release:alpha`
-- `npm run release:beta`
-- `npm run release:patch`
-- `npm run release:minor`
-- `npm run release:major`
+Each pull request merged into `main`, or into a maintenance branch such as `1.x` or `1.2.x`, publishes a new version of the package with [Release from pull request](https://github.com/nevoland/action-release-from-pull-request):
+
+- The pull request title, such as `feat: Add a feature`, sets the version bump: `feat` releases a minor version, `fix` and `perf` a patch version, and `!` after the type (`feat!:`) a major version. Other types, such as `docs` or `chore`, release nothing.
+- The `# Release notes` section of the pull request description becomes the notes of the GitHub release, on the `vX.Y.Z` tag of the version. Writing `BREAKING CHANGE` in it releases a major version.
+- The "Check package release" workflow checks the title and release notes of each pull request, and shows in its summary the version that merging would release. The "Publish package" workflow releases on each push.
+
+[package.json](./package.json) stays at version `0.0.0` and `private`: the workflow sets the version and removes `private` at release time only, so the package is never published by hand. To enable releases, once per repository:
+
+- Set the `PACKAGE_REGISTRY` repository variable to the registry address: `https://registry.npmjs.org` for npm, or `https://npm.pkg.github.com` for GitHub Packages, which also needs the package name scoped to the repository owner (`@owner/name`).
+- For npm, either [add this repository's `package-publish.yml` workflow as a trusted publisher](https://docs.npmjs.com/trusted-publishers) of the package, or set the `NPM_TOKEN` repository secret to an npm automation token. Trusted publishing only works once the package exists on npm, so publish the first version with a token.
+- Make the "Title and release notes" check required in the ruleset of `main`.
+
+To fix an older version, create a maintenance branch from its tag (`git switch --create 1.x v1.4.2`), protect it like `main`, and open pull requests against it. Its versions are published with the `release-1.x` dist-tag, so `latest` keeps pointing to the newest version.
 
 ## Application mode
 

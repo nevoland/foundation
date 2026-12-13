@@ -1,0 +1,32 @@
+name: Check package release
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+    branches: [main, "[0-9]*.x", "[0-9]*.[0-9]*.x"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: package-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Title and release notes
+    if: vars.PACKAGE_REGISTRY != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Check title and release notes
+        uses: nevoland/action-release-from-pull-request@v1
+        with:
+          mode: check

@@ -8,6 +8,7 @@ on:
       - ".vscode/**"
       - ".zed/**"
       - ".github/workflows/demo-*.yml"
+      - ".github/workflows/package-*.yml"
       - "typedoc.config.cjs"
 
 permissions:
