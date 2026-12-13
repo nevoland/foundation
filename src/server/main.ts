@@ -1,5 +1,6 @@
 import { createServer as createHttpServer } from "node:http";
 
+import cors from "cors";
 import express from "express";
 import { createServer as createViteServer } from "vite";
 
@@ -10,11 +11,13 @@ async function main(
   port = process.env.PORT ?? "5173",
   hostname = process.env.HOSTNAME ?? "",
   production = process.env.NODE_ENV === "production",
+  corsOrigins = process.env.CORS_ORIGINS?.split(",") ?? false,
 ) {
   const app = express();
   const server = createHttpServer(app);
 
   app.use(requestLogger);
+  app.use(cors({ origin: corsOrigins }));
 
   app.get("/setup", (_, response) => {
     response.json({

@@ -13,7 +13,7 @@ const { fetch } = getGlobal();
 export function Server(_: ServerProps) {
   const result = usePromise(
     useMemo(async () => {
-      const response = await fetch("/setup");
+      const response = await fetch(`${import.meta.env.SERVER_URL}/setup`);
       return await response.json();
     }, EMPTY_ARRAY),
   );

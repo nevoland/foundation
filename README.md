@@ -26,6 +26,19 @@
 - `cp .env.template .env.local`
 - `npm install`
 - Install the Oxc extension in your editor to format and fix files on save: the recommended extensions in VS Code, or [Oxc](https://zed.dev/extensions/oxc) in Zed
+- Enable GitHub Pages with GitHub Actions as source, once per repository: `gh api --method POST repos/{owner}/{repo}/pages -f build_type=workflow` (or in Settings → Pages → Source → GitHub Actions)
+
+## Demo
+
+The application in `src/client` is published on GitHub Pages at `https://<owner>.github.io/<repo>/` on every push to `main`, or by running the "Publish demo" workflow manually. Each pull request run of the "Preview demo" workflow carries the built application as an artifact: the run summary gives its download link and the command to serve it locally.
+
+The published application is static and calls the server at the first address set among:
+
+- the `SERVER_URL` input of a manual run of "Publish demo"
+- the `SERVER_URL` repository variable
+- `http://localhost:8080`
+
+To serve it from a local server, allow its origin with `CORS_ORIGINS=https://<owner>.github.io npm start`, and add `http://localhost:3000` (comma-separated) for a preview served locally. Chrome asks for permission before a public page can reach `localhost`, and other browsers may block it.
 
 ## Library mode
 
@@ -96,5 +109,7 @@ import { add } from "#lib";
 
 List all environment variables used by the application:
 
+- `CORS_ORIGINS`: Comma-separated origins allowed to call the server from another origin, for example `https://<owner>.github.io`. Unset by default, which allows the same origin only.
 - `ENV_PATH`: Path to an optional environment file.
 - `LOG_LEVEL`: One of the [supported levels](https://github.com/pinojs/pino/blob/main/docs/api.md#loggerlevels-object) or `"silent"` to disable logging.
+- `SERVER_URL`: Address of the server called by the application, without trailing slash, read when building the application or starting the development server. Empty by default, which calls the same origin.
