@@ -92,7 +92,7 @@ Each pull request merged into `main`, or into a maintenance branch such as `1.x`
 
 - The pull request title, such as `feat: Add a feature`, sets the version bump: `feat` releases a minor version, `fix` and `perf` a patch version, and `!` after the type (`feat!:`) a major version. Other types, such as `docs` or `chore`, release nothing.
 - The `# Release notes` section of the pull request description becomes the notes of the GitHub release, on the `vX.Y.Z` tag of the version. Writing `BREAKING CHANGE` in it releases a major version.
-- The "Check package release" workflow checks the title and release notes of each pull request, and shows in its summary the version that merging would release. The "Publish package" workflow releases on each push.
+- The "Check package release" workflow checks the title and release notes of each pull request, and shows in its summary whether merging releases a major, minor or patch version. The "Publish package" workflow releases on each push.
 
 [package.json](./package.json) stays at version `0.0.0` and `private`: the workflow sets the version and removes `private` at release time only, so the package is never published by hand. To enable releases, once per repository:
 
