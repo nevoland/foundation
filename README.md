@@ -40,6 +40,10 @@ The published application is static and calls the server at the first address se
 
 To serve it from a local server, allow its origin with `CORS_ORIGINS=https://<owner>.github.io npm start`, and add `http://localhost:3000` (comma-separated) for a preview served locally. Chrome asks for permission before a public page can reach `localhost`, and other browsers may block it.
 
+## Tests
+
+The "Checks" workflow runs `npm test` (lint, format check and unit tests) when a pull request is opened and on every push to it. A new push cancels the run still in progress for the same pull request. It does not run when the pull request only changes Markdown files, `doc/`, `.vscode/`, `.zed/`, the demo workflows or `typedoc.config.cjs`. To run it again, use "Re-run all jobs" on its run or in the pull request's Checks tab.
+
 ## Library mode
 
 ### Features
