@@ -21,6 +21,9 @@ export default defineConfig(({ mode }) => ({
     sourcemap: true,
   },
   clearScreen: false,
+  define: {
+    "import.meta.env.SERVER_URL": JSON.stringify(process.env.SERVER_URL ?? ""),
+  },
   plugins: [
     moduleList({
       mode: {

@@ -1,0 +1,47 @@
+name: Preview demo
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build demo
+        run: npm run build:app -- --base=./
+        env:
+          SERVER_URL: ${{ vars.SERVER_URL || 'http://localhost:8080' }}
+      - name: Upload demo
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: demo-pr-${{ github.event.pull_request.number }}
+          path: public
+      - name: Write download instructions
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ### Demo preview
+
+          [Download the built demo](${{ steps.upload.outputs.artifact-url }}) (requires being logged in to GitHub), or download and serve it with:
+
+          ```bash
+          gh run download ${{ github.run_id }} --repo ${{ github.repository }} --name demo-pr-${{ github.event.pull_request.number }} --dir demo-pr-${{ github.event.pull_request.number }} && npx serve demo-pr-${{ github.event.pull_request.number }}
+          ```
+          EOF
