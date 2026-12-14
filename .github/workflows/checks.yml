@@ -2,14 +2,15 @@ name: Checks
 
 on:
   pull_request:
-    paths-ignore:
-      - "**.md"
-      - "doc/**"
-      - ".vscode/**"
-      - ".zed/**"
-      - ".github/workflows/demo-*.yml"
-      - ".github/workflows/package-*.yml"
-      - "typedoc.config.cjs"
+    paths:
+      - "**"
+      - "!**.md"
+      - "!doc/**"
+      - "!.vscode/**"
+      - "!.zed/**"
+      - "!.github/workflows/**"
+      - ".github/workflows/checks.yml"
+      - "!typedoc.config.cjs"
 
 permissions:
   contents: read

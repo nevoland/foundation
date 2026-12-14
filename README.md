@@ -42,7 +42,7 @@ To serve it from a local server, allow its origin with `CORS_ORIGINS=https://<ow
 
 ## Tests
 
-The "Checks" workflow runs `npm test` (lint, format check and unit tests) when a pull request is opened and on every push to it. A new push cancels the run still in progress for the same pull request. It does not run when the pull request only changes Markdown files, `doc/`, `.vscode/`, `.zed/`, the demo and package workflows, or `typedoc.config.cjs`. To run it again, use "Re-run all jobs" on its run or in the pull request's Checks tab.
+The "Checks" workflow runs `npm test` (lint, format check and unit tests) when a pull request is opened and on every push to it. A new push cancels the run still in progress for the same pull request. It does not run when the pull request only changes Markdown files, `doc/`, `.vscode/`, `.zed/`, workflows other than its own, or `typedoc.config.cjs`. To run it again, use "Re-run all jobs" on its run or in the pull request's Checks tab.
 
 ## Library mode
 
