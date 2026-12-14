@@ -1,4 +1,4 @@
-name: Check package release
+name: Check release
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: package-check-${{ github.event.pull_request.number }}
+  group: release-check-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:

@@ -1,4 +1,4 @@
-name: Publish package
+name: Publish release
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: package-${{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
