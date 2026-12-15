@@ -52,7 +52,7 @@ export default defineConfig(({ mode }) => ({
     preact(),
     tailwindcss(),
   ],
-  publicDir: "src/public",
+  publicDir: resolve("src/public"),
   resolve: {
     conditions: [...defaultClientConditions, mode],
   },

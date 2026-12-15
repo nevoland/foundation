@@ -4,6 +4,7 @@
     "useDefineForClassFields": true,
     "module": "preserve",
     "lib": ["es2020", "DOM", "DOM.Iterable"],
+    "types": ["node"],
     "skipLibCheck": true,
     "noErrorTruncation": true,
 
@@ -26,6 +27,6 @@
     "noFallthroughCasesInSwitch": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src", "lib"],
+  "include": ["src", "lib", "scripts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

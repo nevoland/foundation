@@ -3,6 +3,7 @@ name: Check release
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
+    # Also in .github/rulesets/main.json: run npm run setup:github after a change
     branches: [main, "[0-9]*.x", "[0-9]*.[0-9]*.x"]
 
 permissions:
@@ -14,6 +15,7 @@ concurrency:
 
 jobs:
   check:
+    # Also in .github/rulesets/main.json: run npm run setup:github after a change
     name: Title and release notes
     if: vars.PACKAGE_REGISTRY != ''
     runs-on: ubuntu-latest

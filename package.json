@@ -18,7 +18,7 @@
     "dist",
     "lib",
     "!lib/old",
-    "!lib/**/*.test.ts?",
+    "!lib/**/*.test.*",
     "!src",
     "!src/old",
     "README.md",
@@ -27,7 +27,6 @@
   ],
   "imports": {
     "#lib": "./lib/main.ts",
-    "#lib/": "./lib/",
     "#main.css": {
       "development": "./src/client/main.dev.css",
       "test": "./src/client/main.dev.css",
@@ -48,7 +47,8 @@
     "format": "oxfmt --check",
     "format:fix": "oxfmt",
     "lint": "oxlint && tsc --noEmit --project tsconfig.json",
-    "lint:fix": "oxlint --fix && oxfmt"
+    "lint:fix": "oxlint --fix && oxfmt",
+    "setup:github": "node scripts/setup-github.ts"
   },
   "publishConfig": {
     "access": "public"
