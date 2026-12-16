@@ -5,47 +5,47 @@ import { dirname, extname, resolve } from "node:path";
 
 const SERVER_DIRECTORY = resolve(process.cwd(), "src/server");
 const SERVER_ENTRYPOINT = resolve(SERVER_DIRECTORY, "main.ts");
-const WATCHED_EXTENSIONS = new Set([".js", ".ts"]);
+const WATCHED_EXTENSION_LIST = [".js", ".ts"];
 const WATCH_DEBOUNCE_MS = 100;
 const FORCE_KILL_AFTER_MS = 2_000;
 
-const watchedDirectories = new Map();
+const directoryWatcherMap = new Map();
 let childProcess;
 let restartTimer;
 let isRestarting = false;
 let forceKillTimer;
 
-async function listDirectories(directory) {
-  const directories = [directory];
-  const entries = await readdir(directory, { withFileTypes: true });
+async function readDirectoryList(directory) {
+  const directoryList = [directory];
+  const entryList = await readdir(directory, { withFileTypes: true });
 
-  for (const entry of entries) {
+  for (const entry of entryList) {
     if (!entry.isDirectory()) {
       continue;
     }
 
-    directories.push(
-      ...(await listDirectories(resolve(directory, entry.name))),
+    directoryList.push(
+      ...(await readDirectoryList(resolve(directory, entry.name))),
     );
   }
 
-  return directories;
+  return directoryList;
 }
 
-async function refreshDirectoryWatchers() {
-  const directories = new Set(await listDirectories(SERVER_DIRECTORY));
+async function refreshDirectoryWatcherMap() {
+  const directoryList = await readDirectoryList(SERVER_DIRECTORY);
 
-  for (const [directory, watcher] of watchedDirectories) {
-    if (directories.has(directory)) {
+  for (const [directory, watcher] of directoryWatcherMap) {
+    if (directoryList.includes(directory)) {
       continue;
     }
 
     watcher.close();
-    watchedDirectories.delete(directory);
+    directoryWatcherMap.delete(directory);
   }
 
-  for (const directory of directories) {
-    if (watchedDirectories.has(directory)) {
+  for (const directory of directoryList) {
+    if (directoryWatcherMap.has(directory)) {
       continue;
     }
 
@@ -58,17 +58,17 @@ async function refreshDirectoryWatchers() {
       const extension = extname(filePath);
 
       if (eventType === "rename" && dirname(filePath) === directory) {
-        void refreshDirectoryWatchers();
+        void refreshDirectoryWatcherMap();
       }
 
-      if (!WATCHED_EXTENSIONS.has(extension)) {
+      if (!WATCHED_EXTENSION_LIST.includes(extension)) {
         return;
       }
 
       scheduleRestart();
     });
 
-    watchedDirectories.set(directory, watcher);
+    directoryWatcherMap.set(directory, watcher);
   }
 }
 
@@ -127,11 +127,11 @@ function shutdown() {
   clearTimeout(restartTimer);
   clearTimeout(forceKillTimer);
 
-  for (const watcher of watchedDirectories.values()) {
+  for (const watcher of directoryWatcherMap.values()) {
     watcher.close();
   }
 
-  watchedDirectories.clear();
+  directoryWatcherMap.clear();
   killServer();
   process.exit(0);
 }
@@ -140,5 +140,5 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, shutdown);
 }
 
-await refreshDirectoryWatchers();
+await refreshDirectoryWatcherMap();
 spawnServer();

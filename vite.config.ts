@@ -30,6 +30,15 @@ export default defineConfig(({ mode }) => ({
       mode: {
         extension: "js",
         language: "ts",
+        type: true,
+      },
+      outputPath: resolve("lib/types.ts"),
+      rootPath: resolve("lib/types"),
+    }),
+    moduleList({
+      mode: {
+        extension: "js",
+        language: "ts",
       },
       outputPath: resolve("lib/tools.ts"),
       rootPath: resolve("lib/tools"),
