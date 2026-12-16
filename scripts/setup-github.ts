@@ -6,7 +6,9 @@ import type { AddressInfo } from "node:net";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-const RULESET_PATH = ".github/rulesets/main.json";
+const MAIN_RULESET_PATH = ".github/rulesets/main.json";
+const REVIEWS_RULESET_PATH = ".github/rulesets/reviews.json";
+const TAGS_RULESET_PATH = ".github/rulesets/tags.json";
 const CLIENT_ID_NAME = "BOT_CLIENT_ID";
 const PRIVATE_KEY_NAME = "BOT_PRIVATE_KEY";
 
@@ -28,8 +30,24 @@ interface Bot {
   slug: string;
 }
 
+interface FoundBot extends Bot {
+  appId: number;
+}
+
 interface NewBot extends Bot {
   privateKey: string;
+}
+
+interface BypassActor {
+  actor_id: number;
+  actor_type: string;
+  bypass_mode: string;
+}
+
+interface Ruleset {
+  [name: string]: unknown;
+  bypass_actors: BypassActor[];
+  name: string;
 }
 
 interface CommandResult {
@@ -77,38 +95,52 @@ function defaultSlug(target: Target): string {
 }
 
 /**
- * Creates or updates the `main` ruleset from `.github/rulesets/main.json`. It comes before auto-merge: without a required check, `gh pr merge --auto` merges at once.
+ * Creates or updates the ruleset of a file in `.github/rulesets`, found by its name, with `extraBypassActorList` added to the bypass actors of the file.
  */
-function applyRuleset(): void {
+function applyRuleset(
+  path: string,
+  extraBypassActorList: BypassActor[] = [],
+): void {
+  const ruleset = JSON.parse(readFileSync(path, "utf8")) as Ruleset;
+  const input = JSON.stringify({
+    ...ruleset,
+    bypass_actors: [...ruleset.bypass_actors, ...extraBypassActorList],
+  });
   const rulesetId = github([
     "api",
     "repos/{owner}/{repo}/rulesets?includes_parents=false",
     "--jq",
-    '.[] | select(.name == "main") | .id',
+    `.[] | select(.name == "${ruleset.name}") | .id`,
   ]);
   if (rulesetId === "") {
-    github([
-      "api",
-      "--method",
-      "POST",
-      "repos/{owner}/{repo}/rulesets",
-      "--input",
-      RULESET_PATH,
-      "--silent",
-    ]);
-    write(`Created the main ruleset from ${RULESET_PATH}`);
+    github(
+      [
+        "api",
+        "--method",
+        "POST",
+        "repos/{owner}/{repo}/rulesets",
+        "--input",
+        "-",
+        "--silent",
+      ],
+      input,
+    );
+    write(`Created the ${ruleset.name} ruleset from ${path}`);
     return;
   }
-  github([
-    "api",
-    "--method",
-    "PUT",
-    `repos/{owner}/{repo}/rulesets/${rulesetId}`,
-    "--input",
-    RULESET_PATH,
-    "--silent",
-  ]);
-  write(`Applied ${RULESET_PATH} to the main ruleset`);
+  github(
+    [
+      "api",
+      "--method",
+      "PUT",
+      `repos/{owner}/{repo}/rulesets/${rulesetId}`,
+      "--input",
+      "-",
+      "--silent",
+    ],
+    input,
+  );
+  write(`Applied ${path} to the ${ruleset.name} ruleset`);
 }
 
 /**
@@ -266,21 +298,22 @@ function privateKeyReaches(target: Target): boolean {
 /**
  * Finds the `<owner>-bot` GitHub App of the owner.
  */
-function findBot(target: Target): Bot | undefined {
+function findBot(target: Target): FoundBot | undefined {
   const slug = defaultSlug(target);
   const app = runGitHub([
     "api",
     `apps/${slug}`,
     "--jq",
-    "[.owner.login, .client_id] | @tsv",
+    "[.owner.login, .client_id, .id] | @tsv",
   ]);
-  const [owner, clientId] = app.output.split("\t");
+  const [owner, clientId, appId] = app.output.split("\t");
   if (
     app.ok &&
     owner?.toLowerCase() === target.owner.toLowerCase() &&
-    clientId !== undefined
+    clientId !== undefined &&
+    appId !== undefined
   ) {
-    return { clientId, slug };
+    return { appId: Number(appId), clientId, slug };
   }
   if (!target.isOrganization) {
     return undefined;
@@ -290,11 +323,17 @@ function findBot(target: Target): Bot | undefined {
     "--paginate",
     `orgs/${target.owner}/installations`,
     "--jq",
-    `.installations[] | select(.app_slug == "${slug}") | .client_id`,
+    `.installations[] | select(.app_slug == "${slug}") | [.client_id, .app_id] | @tsv`,
   ]);
-  return installation.output === ""
+  const [installationClientId, installationAppId] =
+    installation.output.split("\t");
+  return installationClientId === undefined || installationAppId === undefined
     ? undefined
-    : { clientId: installation.output, slug };
+    : {
+        appId: Number(installationAppId),
+        clientId: installationClientId,
+        slug,
+      };
 }
 
 /**
@@ -349,7 +388,7 @@ function manifestPage(target: Target, address: string, state: string): string {
       workflows: "write",
     },
     description:
-      "Merges Dependabot updates and opens Node updates, so that they start workflows",
+      "Merges Dependabot updates and opens Node updates, so that they start workflows, and creates release tags",
     // GitHub requires an address even for an inactive webhook
     hook_attributes: {
       active: false,
@@ -553,7 +592,22 @@ async function setUpBot(
 }
 
 /**
- * Sets up the GitHub repository of the current folder for automated dependency updates: applies the `main` ruleset, then the repository settings, then makes the `<owner>-bot` GitHub App reach the repository. Every step skips what is already in place, so it can run again at any time. `--private-key <file>` stores a private key generated on the app's settings page.
+ * Creates or updates the rulesets that the `<owner>-bot` GitHub App bypasses, from `.github/rulesets`. The app's identifier differs per owner, so it is added here rather than in the files. The `reviews` ruleset exempts the app, so that the updates it merges skip the approval while the `main` ruleset still requires their checks: auto-merge waits for the approval despite an `always` bypass, unlike with `exempt`, which skips every rule of the ruleset, hence a ruleset of its own. The `tags` ruleset lets the app always bypass it, so that the "Publish release" workflow creates and deletes `v*` tags with its token: unlike an exemption, each bypass leaves an audit entry.
+ */
+function applyBotRulesets(target: Target): void {
+  const bot = findBot(target);
+  if (bot === undefined) {
+    throw new Error(
+      `The reviews and tags rulesets name the ${defaultSlug(target)} GitHub App, which this account can't see: run \`npm run setup:github\` as an owner of ${target.owner}.`,
+    );
+  }
+  const actor = { actor_id: bot.appId, actor_type: "Integration" };
+  applyRuleset(REVIEWS_RULESET_PATH, [{ ...actor, bypass_mode: "exempt" }]);
+  applyRuleset(TAGS_RULESET_PATH, [{ ...actor, bypass_mode: "always" }]);
+}
+
+/**
+ * Sets up the GitHub repository of the current folder for automated dependency updates and releases: applies the `main` ruleset, then the repository settings, then makes the `<owner>-bot` GitHub App reach the repository, then applies the `reviews` and `tags` rulesets, which the app bypasses. The `main` ruleset comes before auto-merge: without a required check, `gh pr merge --auto` merges at once. Every step skips what is already in place, so it can run again at any time. `--private-key <file>` stores a private key generated on the app's settings page.
  */
 async function setUpGitHub(): Promise<void> {
   const { values } = parseArgs({
@@ -571,9 +625,10 @@ async function setUpGitHub(): Promise<void> {
   if (repository.permissions?.admin !== true) {
     throw new Error(`Setting up ${target.fullName} needs admin access to it.`);
   }
-  applyRuleset();
+  applyRuleset(MAIN_RULESET_PATH);
   applySettings(repository);
   await setUpBot(target, values["private-key"]);
+  applyBotRulesets(target);
 }
 
 try {

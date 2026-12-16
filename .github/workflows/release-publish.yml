@@ -2,7 +2,7 @@ name: Publish release
 
 on:
   push:
-    # Also in .github/rulesets/main.json: run npm run setup:github after a change
+    # Also in .github/rulesets/main.json and reviews.json: run npm run setup:github after a change
     branches: [main, "[0-9]*.x", "[0-9]*.[0-9]*.x"]
 
 permissions:
@@ -35,7 +35,19 @@ jobs:
         run: npm ci
       - name: Run tests
         run: npm test
+      - name: Create bot token
+        id: bot
+        # The tags ruleset of npm run setup:github lets only admins and the bot create or delete v* tags
+        if: vars.BOT_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.BOT_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: read
       - name: Release package
         uses: nevoland/action-release-from-pull-request@v1
         with:
+          # The workflow token until npm run setup:github creates the bot
+          github-token: ${{ steps.bot.outputs.token || github.token }}
           npm-token: ${{ secrets.NPM_TOKEN || (contains(vars.PACKAGE_REGISTRY, 'npm.pkg.github.com') && github.token) || '' }}
