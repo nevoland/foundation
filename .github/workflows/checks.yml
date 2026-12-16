@@ -2,17 +2,19 @@ name: Checks
 
 on:
   pull_request:
+  merge_group:
 
 permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.event.pull_request.number }}
+  # In the merge queue, the ref of each queued pull request
+  group: checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
-    # Also in .github/rulesets/main.json: run npm run setup:github after a change
+    # Also in .github/rulesets/main.json and maintenance.json: run npm run setup:github after a change
     name: Lint and unit tests
     runs-on: ubuntu-latest
     steps:

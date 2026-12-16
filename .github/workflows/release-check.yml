@@ -3,21 +3,24 @@ name: Check release
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
-    # Also in .github/rulesets/main.json and reviews.json: run npm run setup:github after a change
+    # Also in .github/rulesets/maintenance.json and reviews.json: run npm run setup:github after a change
     branches: [main, "[0-9]*.x", "[0-9]*.[0-9]*.x"]
+  merge_group:
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-check-${{ github.event.pull_request.number }}
+  # In the merge queue, the ref of each queued pull request
+  group: release-check-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   check:
-    # Also in .github/rulesets/main.json: run npm run setup:github after a change
+    # Also in .github/rulesets/main.json and maintenance.json: run npm run setup:github after a change
     name: Title and release notes
-    if: vars.PACKAGE_REGISTRY != ''
+    # Skipped in the merge queue, which passes the required check: the pull request was checked before joining it
+    if: vars.PACKAGE_REGISTRY != '' && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository

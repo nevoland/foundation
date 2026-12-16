@@ -1,5 +1,5 @@
 name: Detect changes
-description: Tells whether the pull request changes a file that the checks or the demo build read. Unlike a `paths` filter, which leaves required checks pending, the job still reports.
+description: Tells whether the pull request, or the queued pull request in the merge queue, changes a file that the checks or the demo build read. Unlike a `paths` filter, which leaves required checks pending, the job still reports.
 
 outputs:
   relevant:
@@ -13,7 +13,8 @@ runs:
       id: detect
       shell: bash
       run: |
-        # Changes against the base, the first parent of the checked-out merge commit (needs `fetch-depth: 2`);
+        # Changes against the base, the first parent of the checked-out merge commit, or in the merge queue of the commit
+        # of the queued pull request, whose first parent is the branch or the pull request queued before it (needs `fetch-depth: 2`);
         # `--no-renames` keeps the old path of a moved file
         files=$(git diff --name-only --no-renames HEAD^1 HEAD)
         workflow=${GITHUB_WORKFLOW_REF#"$GITHUB_REPOSITORY/"}

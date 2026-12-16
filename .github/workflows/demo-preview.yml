@@ -2,17 +2,19 @@ name: Preview demo
 
 on:
   pull_request:
+  merge_group:
 
 permissions:
   contents: read
 
 concurrency:
-  group: preview-${{ github.event.pull_request.number }}
+  # In the merge queue, the ref of each queued pull request
+  group: preview-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   preview:
-    # Also in .github/rulesets/main.json: run npm run setup:github after a change
+    # Also in .github/rulesets/main.json and maintenance.json: run npm run setup:github after a change
     name: Artifact
     runs-on: ubuntu-latest
     steps:
@@ -37,15 +39,16 @@ jobs:
         run: npm run build:app -- --base=./
         env:
           SERVER_URL: ${{ vars.SERVER_URL || 'http://localhost:8080' }}
+      # The merge queue only checks that the demo builds
       - name: Upload demo
-        if: steps.changes.outputs.relevant
+        if: steps.changes.outputs.relevant && github.event_name == 'pull_request'
         id: upload
         uses: actions/upload-artifact@v7
         with:
           name: demo-pr-${{ github.event.pull_request.number }}
           path: public
       - name: Write download instructions
-        if: steps.changes.outputs.relevant
+        if: steps.changes.outputs.relevant && github.event_name == 'pull_request'
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
           ### Demo preview
