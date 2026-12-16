@@ -1,4 +1,5 @@
 {
+  "$schema": "https://cdn.jsdelivr.net/npm/setup-github@1/schemas/ruleset.json",
   "name": "tags",
   "target": "tag",
   "enforcement": "active",
@@ -9,7 +10,8 @@
     }
   },
   "bypass_actors": [
-    { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" }
+    { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" },
+    { "actor_type": "Integration", "bot": "bot", "bypass_mode": "always" }
   ],
   "rules": [
     { "type": "creation" },

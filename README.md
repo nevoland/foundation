@@ -17,6 +17,7 @@
 - [Tailwind](https://tailwindcss.com)
 - [Typedoc](https://typedoc.org)
 - [NVM](https://github.com/nvm-sh/nvm)
+- [Setup GitHub](https://github.com/nevoland/setup-github)
 
 <!-- Delete end -->
 

@@ -33,7 +33,6 @@ The `tools/`, `types/` and `components/` folders each have a module with the sam
   - `logger.ts`: the Pino logger, with its production transport in `logger-transports/`
   - `watch.js`: starts the server for `npm run dev`, and restarts it on each change
 - `src/public/`: files copied as they are into the built application
-- `scripts/`: the scripts of the repository, such as `setup-github.ts`
 - `doc/`: the API documentation, generated from the TSDoc comments of `lib/` by `npm run build:doc`
 
 `npm run build:lib` builds the library into `dist/`, as `npm install` does, and `npm run build:app` builds the application into `public/`. Neither folder is committed.
@@ -70,7 +69,7 @@ The entity is always in singular, so that searching for it finds every related n
 
 - A module is named exactly like what it exports, case included: `add.ts`, `Server.tsx`, `USER_ROLE_LIST.ts`.
 - A test file adds `.test` before the extension of the module it tests: `add.test.ts`.
-- Other files and folders, such as entry points and scripts, are in lowercase, with words separated by dashes: `main.ts`, `scripts/setup-github.ts`, `src/server/logger-transports/`.
+- Other files and folders, such as entry points and scripts, are in lowercase, with words separated by dashes: `main.ts`, `src/server/watch.js`, `src/server/logger-transports/`.
 
 ### Components
 
@@ -165,11 +164,15 @@ Dependabot looks every week for versions released at least 3 days earlier (its d
 
 Nobody gets notified when the checks of an automated pull request fail, since a bot started them: look at the open pull requests now and then, as Dependabot also pauses itself when its pull requests stay untouched for 90 days. The actions that only "Publish demo" uses are not tried before their update merges: if one breaks, "Publish demo" fails on `main` and the previous demo stays online.
 
-Nothing merges on its own until `npm run setup:github` has run. The `<owner>-bot` app can write code and workflow files in every repository it is installed on, and, in those set up by this script, merge without approval and create, move or delete `v*` tags. In an organization, every repository's workflows can read the app's private key, so anyone who can push a workflow to one of them can do the same.
+Nothing merges on its own until `npm run setup:github` has run. The `<owner>-bot` app can write code and workflow files in every repository it is installed on, and, in those whose rulesets let it bypass them, merge without approval and create, move or delete `v*` tags. In an organization, every repository's workflows can read the app's private key, so anyone who can push a workflow to one of them can do the same.
 
 ## Repository setup
 
-Run `npm run setup:github` with the [GitHub CLI](https://cli.github.com), as a repository admin, once per repository and after each change to `.github/rulesets`. It applies three rulesets, which admins can bypass. The `main` and `reviews` rulesets cover the default and maintenance branches. The `main` ruleset requires the "Lint and unit tests", "Artifact" and "Title and release notes" checks from GitHub Actions only: their `integration_id`, 15368, is the identifier of the GitHub Actions app, so change it if a check moves to another service. It also blocks force pushes, and lets only admins create or delete these branches. The `reviews` ruleset requires a pull request, squash merged once one reviewer approves it and its conversations are resolved. It exempts the `<owner>-bot` GitHub App so that the updates the app merges skip the approval (see [Dependencies](#dependencies)): the script adds the app, whose identifier differs per owner, and the checks stay in `main` since an exemption covers a whole ruleset. The `tags` ruleset lets only admins and the app create, move or delete `v*` tags, which "Publish release" creates with the app's token (see [Automatic release](#automatic-release)). The script also applies the repository settings: squash merges only, merged branches deleted, auto-merge, GitHub Pages, Dependabot security updates and a read-only default workflow token (declare `permissions:` in new workflows). When the owner has no `<owner>-bot` GitHub App yet, it creates one in the browser. It prints each change and skips what is already in place.
+Run `npm run setup:github`, as a repository admin, once per repository and after each change to the JSON files of `.github`. It runs [setup-github](https://github.com/nevoland/setup-github), which makes the repository match them: it prints each change, skips what already matches, and deletes the rulesets that have no file in `.github/rulesets`, including those added on github.com. It uses the token of the [GitHub CLI](https://cli.github.com), unless `GH_TOKEN` or `GITHUB_TOKEN` is set (see [Access](https://github.com/nevoland/setup-github#access)).
+
+`.github/rulesets` holds three rulesets, which admins can bypass. The `main` and `reviews` rulesets cover the default and maintenance branches. The `main` ruleset requires the "Lint and unit tests", "Artifact" and "Title and release notes" checks from GitHub Actions only: their `integration_id`, 15368, is the identifier of the GitHub Actions app, so change it if a check moves to another service. It also blocks force pushes, and lets only admins create or delete these branches. The `reviews` ruleset requires a pull request, squash merged once one reviewer approves it and its conversations are resolved. It exempts the `<owner>-bot` GitHub App so that the updates the app merges skip the approval (see [Dependencies](#dependencies)): with an `always` bypass, auto-merge would still wait for the approval, and the checks stay in `main` since an exemption covers a whole ruleset. The `tags` ruleset lets only admins and the app create, move or delete `v*` tags, which "Publish release" creates with the app's token (see [Automatic release](#automatic-release)): the app bypasses it with `always` rather than `exempt`, so that each bypass leaves an audit entry. Both rulesets name the app after `.github/bots/bot.json` (`"bot": "bot"`) rather than by its identifier, which differs per owner.
+
+`.github/repository-settings.json` sets squash merges only, merged branches deleted, auto-merge, GitHub Pages, Dependabot security updates and a read-only default workflow token (declare `permissions:` in new workflows). When the owner has no `<owner>-bot` GitHub App yet, `setup-github` creates it in the browser from `.github/bots/bot.json`.
 
 To enable [releases](#automatic-release), once per repository:
 
