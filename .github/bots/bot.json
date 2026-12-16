@@ -1,0 +1,16 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/npm/setup-github@1/schemas/bot.json",
+  "name": "{owner}-bot",
+  "description": "Merges Dependabot updates and opens Node updates, so that they start workflows, and creates release tags",
+  "url": "https://github.com/{owner}",
+  "public": false,
+  "default_permissions": {
+    "contents": "write",
+    "pull_requests": "write",
+    "workflows": "write"
+  },
+  "hook_attributes": {
+    "active": false,
+    "url": "https://github.com/{owner}"
+  }
+}

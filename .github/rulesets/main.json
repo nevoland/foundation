@@ -1,4 +1,5 @@
 {
+  "$schema": "https://cdn.jsdelivr.net/npm/setup-github@1/schemas/ruleset.json",
   "name": "main",
   "target": "branch",
   "enforcement": "active",
@@ -27,6 +28,9 @@
         ],
         "strict_required_status_checks_policy": false
       }
-    }
+    },
+    { "type": "non_fast_forward" },
+    { "type": "creation" },
+    { "type": "deletion" }
   ]
 }
