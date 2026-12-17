@@ -8,7 +8,6 @@ permissions: {}
 jobs:
   merge:
     name: Auto-merge
-    # Waits for `npm run setup:github`, which creates the bot and turns auto-merge on after the ruleset
     if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.base.repo.allow_auto_merge && vars.BOT_CLIENT_ID != ''
     runs-on: ubuntu-latest
     steps:

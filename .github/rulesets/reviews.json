@@ -15,7 +15,11 @@
   },
   "bypass_actors": [
     { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" },
-    { "actor_type": "Integration", "bot": "bot", "bypass_mode": "exempt" }
+    {
+      "actor_slug": "{owner}",
+      "actor_type": "Integration",
+      "bypass_mode": "exempt"
+    }
   ],
   "rules": [
     {

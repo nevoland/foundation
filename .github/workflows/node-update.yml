@@ -15,7 +15,6 @@ concurrency:
 jobs:
   update:
     name: Node version
-    # Waits for `npm run setup:github`, which creates the bot
     if: vars.BOT_CLIENT_ID != ''
     runs-on: ubuntu-latest
     steps:
