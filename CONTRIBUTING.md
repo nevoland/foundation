@@ -136,7 +136,7 @@ The application in `src/client` is published on GitHub Pages at `https://<owner>
 The published application is static and calls the server at the first address set among:
 
 - the `SERVER_URL` input of a manual run of "Publish demo"
-- the `SERVER_URL` repository variable
+- the `SERVER_URL` [repository variable](README.md#repository-variables)
 - `http://localhost:8080`
 
 To serve it from a local server, allow its origin with `CORS_ORIGINS=https://<owner>.github.io npm start`, and add `http://localhost:3000` (comma-separated) for a preview served locally. Chrome asks for permission before a public page can reach `localhost`, and other browsers may block it.
@@ -181,5 +181,5 @@ The `reviews` ruleset requires a pull request, squash merged once one reviewer a
 
 To enable [releases](#automatic-release), once per repository:
 
-- Set the `PACKAGE_REGISTRY` repository variable to the registry address: `https://registry.npmjs.org` for npm, or `https://npm.pkg.github.com` for GitHub Packages, which also needs the package name scoped to the repository owner (`@owner/name`).
+- Add the `PACKAGE_REGISTRY` [repository variable](README.md#repository-variables) to `.github/repository-settings.json`, then run `npm run setup:github`.
 - For npm, either [add this repository's `release-publish.yml` workflow as a trusted publisher](https://docs.npmjs.com/trusted-publishers) of the package, or set the `NPM_TOKEN` repository secret to an npm automation token. Trusted publishing only works once the package exists on npm, so publish the first version with a token.
