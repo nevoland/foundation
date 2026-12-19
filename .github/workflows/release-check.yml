@@ -3,11 +3,18 @@ name: Check release
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
-    branches: [main, "[0-9]*.x", "[0-9]*.[0-9]*.x"]
+    branches:
+      - main
+      - "[0-9]*.x"
+      - "[0-9]*.[0-9]*.x"
+      - "[0-9]*.[0-9]*.[0-9]*-alpha"
+      - "[0-9]*.[0-9]*.[0-9]*-beta"
+      - "[0-9]*.[0-9]*.[0-9]*-rc"
   merge_group:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   # In the merge queue, the ref of each queued pull request
