@@ -8,7 +8,10 @@
       "include": [
         "~DEFAULT_BRANCH",
         "refs/heads/[0-9]*.x",
-        "refs/heads/[0-9]*.[0-9]*.x"
+        "refs/heads/[0-9]*.[0-9]*.x",
+        "refs/heads/[0-9]*.[0-9]*.[0-9]*-alpha",
+        "refs/heads/[0-9]*.[0-9]*.[0-9]*-beta",
+        "refs/heads/[0-9]*.[0-9]*.[0-9]*-rc"
       ],
       "exclude": []
     }
