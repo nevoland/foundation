@@ -15,10 +15,12 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
+    // part:client
     "jsx": "preserve",
     "jsxImportSource": "preact",
     "jsxFactory": "h",
     "jsxFragmentFactory": "Fragment",
+    // /part:client
 
     "strict": true,
     "noUnusedLocals": true,

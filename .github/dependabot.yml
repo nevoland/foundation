@@ -28,7 +28,9 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    # part:publish
     ignore:
       # Its majors change the release setup: apply them by hand, following its upgrade notes
       - dependency-name: nevoland/action-release-from-pull-request
         update-types: ["version-update:semver-major"]
+    # /part:publish

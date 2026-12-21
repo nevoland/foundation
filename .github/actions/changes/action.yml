@@ -1,5 +1,5 @@
 name: Detect changes
-description: Tells whether the pull request, or the queued pull request in the merge queue, changes a file that the checks or the demo build read. Unlike a `paths` filter, which leaves required checks pending, the job still reports.
+description: Tells whether the pull request, or the queued pull request in the merge queue, changes a file that the checks read. Unlike a `paths` filter, which leaves required checks pending, the job still reports.
 
 outputs:
   relevant:
