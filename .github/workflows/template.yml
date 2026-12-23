@@ -1,0 +1,66 @@
+name: Template
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  # In the merge queue, the ref of each queued pull request
+  group: template-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Makes a project from the template for each combination of answers, then tests and builds it. Unlike "Checks", it
+  # also runs when only Markdown files change, since their markers and placeholders are part of the template.
+  project:
+    name: Project (library ${{ matrix.library }}, client ${{ matrix.client }}, server ${{ matrix.server }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        library: [true, false]
+        client: [true, false]
+        server: [true, false]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # Sets up the checked-out clone of the template in place, as `npm init @nevoland` does, without committing
+      - name: Set up project
+        env:
+          PUBLISH: ${{ matrix.library && '--publish' || '--no-publish' }}
+          CLIENT: ${{ matrix.client && '--client' || '--no-client' }}
+          SERVER: ${{ matrix.server && '--server' || '--no-server' }}
+        run: |
+          npx --yes @nevoland/create@1 --yes --no-commit "$PUBLISH" "$CLIENT" "$SERVER" \
+            --name my-project \
+            --description "Project made from the template." \
+            --author "Template <template@example.com>"
+      - name: Run tests
+        run: npm test
+      - name: Build application
+        if: matrix.client
+        run: npm run build:app
+
+  # The single check that the `template` ruleset requires, whatever the combinations
+  template:
+    name: Template
+    if: always()
+    needs: project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check projects
+        env:
+          RESULT: ${{ needs.project.result }}
+        run: |
+          if [ "$RESULT" != success ]; then
+            echo "::error::A project made from the template failed: $RESULT"
+            exit 1
+          fi

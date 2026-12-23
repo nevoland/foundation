@@ -4,8 +4,10 @@ logs
 npm-debug.log*
 node_modules
 dist
+# part:client
 /public
 vite
+# /part:client
 *.local
 /coverage
 

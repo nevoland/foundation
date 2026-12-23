@@ -1,0 +1,214 @@
+{
+  "$schema": "https://cdn.jsdelivr.net/npm/@nevoland/create@1/schemas/template.json",
+  "questions": [
+    {
+      "type": "input",
+      "name": "name",
+      "message": "Name of the project, as in its repository?",
+      "default": ["{{origin.name}}", "{{folder}}"],
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "patternError": "Lower case letters, digits, dots, dashes and underscores, starting with a letter or a digit"
+    },
+    {
+      "type": "input",
+      "name": "title",
+      "message": "Title of the project?",
+      "default": "{{name}}",
+      "required": true
+    },
+    {
+      "type": "input",
+      "name": "description",
+      "message": "Description of the project?",
+      "default": "{{github.description}}",
+      "required": true
+    },
+    {
+      "type": "input",
+      "name": "owner",
+      "message": "Owner of its repository on GitHub?",
+      "default": ["{{origin.owner}}", "nevoland"],
+      "pattern": "^[a-zA-Z0-9](?:-?[a-zA-Z0-9])*$",
+      "patternError": "Letters, digits and single dashes, starting and ending with a letter or a digit"
+    },
+    {
+      "type": "input",
+      "name": "author",
+      "message": "Author of the project?",
+      "default": "{{git.author}}",
+      "required": true
+    },
+    {
+      "type": "confirm",
+      "name": "publish",
+      "message": "Does it publish a package?",
+      "default": true,
+      "true": {
+        "questions": [
+          {
+            "type": "input",
+            "name": "package",
+            "message": "Name of the package?",
+            "default": "{{name}}",
+            "pattern": "^(@[a-z0-9-~][a-z0-9-._~]*/)?[a-z0-9-~][a-z0-9-._~]*$",
+            "patternError": "Lower case letters, digits, dashes, dots, underscores and tildes, with an optional @scope/ prefix"
+          },
+          {
+            "type": "select",
+            "name": "registry",
+            "message": "Registry of the package?",
+            "choices": [
+              {
+                "name": "npm",
+                "value": "https://registry.npmjs.org",
+                "description": "Releases need an npm token, or the release workflow as a trusted publisher."
+              },
+              {
+                "name": "GitHub Packages",
+                "value": "https://npm.pkg.github.com",
+                "description": "The name of the package needs the owner as scope, such as @owner/name."
+              }
+            ]
+          }
+        ],
+        "patch": {
+          ".github/repository-settings.json": {
+            "variables": { "PACKAGE_REGISTRY": "{{registry}}" }
+          }
+        },
+        "commands": ["npm run build:doc"]
+      },
+      "false": {
+        "remove": [
+          ".github/rulesets/maintenance.json",
+          ".github/rulesets/release.json",
+          ".github/rulesets/tags.json",
+          ".github/workflows/release-check.yml",
+          ".github/workflows/release-publish.yml",
+          "doc/",
+          "tsconfig.package.json",
+          "typedoc.config.cjs"
+        ],
+        "patch": {
+          ".github/rulesets/demo.json": {
+            "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"] } }
+          },
+          ".github/rulesets/reviews.json": {
+            "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"] } }
+          },
+          "package.json": {
+            "main": null,
+            "exports": null,
+            "files": null,
+            "scripts": {
+              "build:lib": null,
+              "build:doc": null,
+              "build:doc:save": null,
+              "prepare": null,
+              "lint": "oxlint && tsc --noEmit --project tsconfig.json"
+            },
+            "publishConfig": null
+          }
+        }
+      }
+    },
+    {
+      "type": "confirm",
+      "name": "client",
+      "message": "Does it have an application, published as a demo?",
+      "default": true,
+      "true": {
+        "patch": {
+          "package.json": { "scripts": { "dev": "vite" } }
+        }
+      },
+      "false": {
+        "remove": [
+          ".github/rulesets/demo.json",
+          ".github/workflows/demo-preview.yml",
+          ".github/workflows/demo-publish.yml",
+          "src/client/",
+          "src/public/"
+        ],
+        "patch": {
+          ".github/repository-settings.json": { "pages": null },
+          ".vscode/settings.json": {
+            "css.validate": null,
+            "less.validate": null,
+            "scss.validate": null,
+            "[css]": null
+          },
+          "package.json": {
+            "imports": { "#main.css": null },
+            "scripts": { "dev": null, "build:app": null },
+            "devDependencies": {
+              "@nevoland/get-global": null,
+              "@preact/preset-vite": null,
+              "@tailwindcss/vite": null,
+              "clsx": null,
+              "preact": null,
+              "realue": null,
+              "tailwindcss": null,
+              "unchangeable": null
+            },
+            "overrides": null
+          }
+        }
+      }
+    },
+    {
+      "type": "confirm",
+      "name": "server",
+      "message": "Does it have a server?",
+      "default": false,
+      "true": {
+        "patch": {
+          "package.json": { "scripts": { "dev": "node src/server/watch.js" } }
+        }
+      },
+      "false": {
+        "remove": [
+          ".env",
+          ".env.template",
+          "src/client/components/Server.tsx",
+          "src/server/"
+        ],
+        "patch": {
+          ".vscode/settings.json": { "files.associations": null },
+          "package.json": {
+            "scripts": { "with": null, "start": null },
+            "devDependencies": {
+              "pino-pretty": null,
+              "realue": null,
+              "unchangeable": null
+            },
+            "dependencies": null
+          }
+        }
+      }
+    },
+    {
+      "type": "confirm",
+      "name": "template",
+      "default": false,
+      "false": {
+        "remove": [
+          ".github/rulesets/template.json",
+          ".github/workflows/template.yml",
+          "template.json"
+        ],
+        "patch": {
+          ".github/repository-settings.json": {
+            "repository": { "is_template": null }
+          },
+          "package.json": { "description": "{{description}}" }
+        }
+      }
+    }
+  ],
+  "commands": [
+    "npm install",
+    "npx vite-plugin-module-list",
+    "npm run format:fix"
+  ]
+}

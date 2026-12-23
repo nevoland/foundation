@@ -52,7 +52,15 @@ export default defineConfig({
       },
     },
   ],
-  plugins: ["typescript", "unicorn", "oxc", "import", "react"],
+  plugins: [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    // part:client
+    "react",
+    // /part:client
+  ],
   rules: {
     "arrow-body-style": ["error", "as-needed"],
     curly: "error",
@@ -95,6 +103,7 @@ export default defineConfig({
     "object-shorthand": ["error", "properties"],
     "prefer-arrow-callback": ["error", { allowNamedFunctions: true }],
     "prefer-const": "error",
+    // part:client
     "react/jsx-boolean-value": "error",
     "react/jsx-curly-brace-presence": [
       "error",
@@ -103,6 +112,7 @@ export default defineConfig({
     "react/jsx-key": "off",
     "react/use-memo": "off",
     "react-hooks/exhaustive-deps": "off",
+    // /part:client
     "sort-imports": [
       "error",
       {

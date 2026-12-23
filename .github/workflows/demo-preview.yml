@@ -36,8 +36,10 @@ jobs:
       - name: Build demo
         if: steps.changes.outputs.relevant
         run: npm run build:app -- --base=./
+        # part:server
         env:
           SERVER_URL: ${{ vars.SERVER_URL || 'http://localhost:8080' }}
+        # /part:server
       # The merge queue only checks that the demo builds
       - name: Upload demo
         if: steps.changes.outputs.relevant && github.event_name == 'pull_request'

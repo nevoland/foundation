@@ -4,11 +4,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    # part:server
     inputs:
       SERVER_URL:
         description: Server address the demo calls (empty uses the SERVER_URL variable, else http://localhost:8080)
         required: false
         default: ""
+    # /part:server
 
 permissions: {}
 
@@ -39,8 +41,10 @@ jobs:
         run: npm ci
       - name: Build demo
         run: npm run build:app -- --base=${{ steps.pages.outputs.base_path }}/
+        # part:server
         env:
           SERVER_URL: ${{ inputs.SERVER_URL || vars.SERVER_URL || 'http://localhost:8080' }}
+        # /part:server
       - name: Upload demo
         uses: actions/upload-pages-artifact@v5
         with:
