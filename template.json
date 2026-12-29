@@ -75,8 +75,7 @@
           ".github/repository-settings.json": {
             "variables": { "PACKAGE_REGISTRY": "{{registry}}" }
           }
-        },
-        "commands": ["npm run build:doc"]
+        }
       },
       "false": {
         "remove": [
@@ -85,7 +84,6 @@
           ".github/rulesets/tags.json",
           ".github/workflows/release-check.yml",
           ".github/workflows/release-publish.yml",
-          "doc/",
           "tsconfig.package.json",
           "typedoc.config.cjs"
         ],
@@ -103,7 +101,6 @@
             "scripts": {
               "build:lib": null,
               "build:doc": null,
-              "build:doc:save": null,
               "prepare": null,
               "lint": "oxlint && tsc --noEmit --project tsconfig.json"
             },

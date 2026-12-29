@@ -45,6 +45,10 @@ jobs:
             --author "Template <template@example.com>"
       - name: Run tests
         run: npm test
+      # Making the project no longer renders the documentation
+      - name: Build documentation
+        if: matrix.library
+        run: npm run build:doc
       - name: Build application
         if: matrix.client
         run: npm run build:app

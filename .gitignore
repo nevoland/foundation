@@ -10,6 +10,10 @@ vite
 # /part:client
 *.local
 /coverage
+# part:publish
+# Documentation, rendered by `npm run build:doc`
+/doc
+# /part:publish
 
 # Editor directories and files
 .nova

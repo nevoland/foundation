@@ -22,7 +22,16 @@ The demo is published on GitHub Pages at `https://{{owner}}.github.io/{{name}}/`
 - List the main features of the library
 - Explain how it distinguishes from other libraries
 
-Install [the package](https://www.npmjs.com/package/{{package}}) with `npm install {{package}}`, and import everything from its main entry point, an ES module, as described in its [documentation](doc/README.md):
+<!-- part:client -->
+
+Install [the package](https://www.npmjs.com/package/{{package}}) with `npm install {{package}}`, and import everything from its main entry point, an ES module, as described in its [documentation](https://{{owner}}.github.io/{{name}}/doc/):
+
+<!-- /part:client -->
+<!-- part:!client -->
+
+Install [the package](https://www.npmjs.com/package/{{package}}) with `npm install {{package}}`, and import everything from its main entry point, an ES module:
+
+<!-- /part:!client -->
 
 ```js
 import { add } from "{{package}}";

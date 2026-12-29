@@ -22,9 +22,7 @@
     "!lib/**/*.test.*",
     "!src",
     "!src/old",
-    "README.md",
-    "doc/",
-    "!doc/.nojekyll"
+    "README.md"
   ],
   "imports": {
     "#lib": "./lib/main.ts",
@@ -43,8 +41,7 @@
     "test:unit": "vitest run --root=./",
     "test:unit:coverage": "vitest run --root=./ --coverage",
     "build:lib": "rm -rf dist; tsc --noCheck --project tsconfig.package.json",
-    "build:doc": "npm exec --yes --package=typescript@5.9.2 --package=typedoc@0.28.20 --package=typedoc-plugin-markdown@4.12.0 -- typedoc",
-    "build:doc:save": "npm run build:doc && git add -A && git commit -a -m 'Update doc'",
+    "build:doc": "npx --yes @nevoland/doc@1",
     "build:app": "vite build",
     "prepare": "npm run build:lib",
     "format": "oxfmt --check",
