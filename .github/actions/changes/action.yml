@@ -19,8 +19,8 @@ runs:
         files=$(git diff --name-only --no-renames HEAD^1 HEAD)
         workflow=${GITHUB_WORKFLOW_REF#"$GITHUB_REPOSITORY/"}
         workflow=${workflow%%@*}
-        # Markdown, documentation, editor settings, other workflows and the documentation settings never affect them
-        if grep --quiet --invert-match --extended-regexp '^$|\.md$|^doc/|^\.vscode/|^\.zed/|^\.github/workflows/|^typedoc\.config\.cjs$' <<<"$files" ||
+        # Markdown, editor settings and other workflows never affect them
+        if grep --quiet --invert-match --extended-regexp '^$|\.md$|^\.vscode/|^\.zed/|^\.github/workflows/' <<<"$files" ||
           grep --quiet --fixed-strings --line-regexp "$workflow" <<<"$files"; then
           echo "relevant=true" >> "$GITHUB_OUTPUT"
         else

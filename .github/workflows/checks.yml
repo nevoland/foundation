@@ -36,3 +36,8 @@ jobs:
       - name: Run tests
         if: steps.changes.outputs.relevant
         run: npm test
+      # part:publish
+      - name: Build documentation
+        if: steps.changes.outputs.relevant
+        run: npm run build:doc
+      # /part:publish

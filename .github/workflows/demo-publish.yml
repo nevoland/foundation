@@ -29,6 +29,11 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        # part:publish
+        # With the tags, from which the documentation renders the latest release of each major version
+        with:
+          fetch-depth: 0
+        # /part:publish
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
@@ -45,6 +50,18 @@ jobs:
         env:
           SERVER_URL: ${{ inputs.SERVER_URL || vars.SERVER_URL || 'http://localhost:8080' }}
         # /part:server
+      # part:publish
+      # After the demo, since Vite empties `public/` when it builds it. The manifests of the restored versions tell which
+      # ones to render again, so the key changes on each run, which saves a new cache, and restores the latest one.
+      - name: Restore documentation
+        uses: actions/cache@v6
+        with:
+          path: public/doc
+          key: doc-${{ github.run_id }}
+          restore-keys: doc-
+      - name: Build documentation
+        run: npx --yes @nevoland/doc@1 --versions --out public/doc
+      # /part:publish
       - name: Upload demo
         uses: actions/upload-pages-artifact@v5
         with:

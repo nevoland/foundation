@@ -5,9 +5,6 @@ module.exports = {
   excludeInternal: false,
   excludeNotDocumented: false,
   excludeReferences: false,
-  hideGenerator: true,
-  out: "doc",
-  plugin: ["typedoc-plugin-markdown"],
   readme: "none",
   tsconfig: "./tsconfig.package.json",
 };

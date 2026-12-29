@@ -65,7 +65,7 @@ Each folder of exports has a module with the same name next to it, such as `lib/
   - `watch.js`: starts the server for `npm run dev`, and restarts it on each change
   <!-- /part:server -->
   <!-- part:publish -->
-- `doc/`: the API documentation, generated from the TSDoc comments of `lib/` by `npm run build:doc`
+- `doc/`: the HTML documentation of `lib/`, which `npm run build:doc` renders from its doc comments with [@nevoland/doc](https://github.com/nevoland/doc). It is not committed
   <!-- /part:publish -->
 
 <!-- part:publish -->
@@ -158,11 +158,17 @@ Type names are in PascalCase, and start with the entity they relate to, followed
 
 ### NPM scripts
 
-NPM scripts are named after what they do, followed by their target and variant when they have one, separated by colons: `build:lib`, `build:doc:save`, `lint:fix`. Those that run one kind of tests are named `test:<kind>`, such as `test:unit` and its `test:unit:coverage` variant. `npm test` runs them with `npm run`, along with `lint` and `format`, rather than repeating their commands.
+NPM scripts are named after what they do, followed by their target and variant when they have one, separated by colons: `build:lib`, `dev:test`, `lint:fix`. Those that run one kind of tests are named `test:<kind>`, such as `test:unit` and its `test:unit:coverage` variant. `npm test` runs them with `npm run`, along with `lint` and `format`, rather than repeating their commands.
 
 ## Tests
 
 The "Checks" workflow runs `npm test` (lint, format check and unit tests with coverage) when a pull request is opened, on every push to it, and in the merge queue of `main`, on the pull request combined with `main` and the pull requests queued before it (see [Repository setup](#repository-setup)). A new push cancels the run still in progress for the same pull request. When the pull request only changes files that the checks don't read, such as Markdown files, `.vscode/`, `.zed/` or workflows other than its own (listed in `.github/actions/changes/action.yml`), it passes at once without testing. To run it again, use "Re-run all jobs" on its run or in the pull request's Checks tab.
+
+<!-- part:publish -->
+
+"Checks" also renders the documentation with `npm run build:doc`, so that a change that breaks it doesn't merge, which keeps the documentation of the next releases renderable.
+
+<!-- /part:publish -->
 
 ### Unit tests
 
@@ -192,6 +198,17 @@ A test file sits next to the module it tests, such as `lib/tools/add.test.ts`. T
 
 The application in `src/client` is published on GitHub Pages at `https://{{owner}}.github.io/{{name}}/` on every push to `main`, or by running the "Publish demo" workflow manually. Each pull request run of the "Preview demo" workflow carries the built application as an artifact: the run summary gives its download link and the command to serve it locally. In the merge queue, it only checks that the application builds. It builds nothing for the pull requests that "Checks" does not test (see [Tests](#tests)).
 
+<!-- part:publish -->
+
+The demo also holds the documentation of the library at `https://{{owner}}.github.io/{{name}}/doc/`, which "Publish demo" renders with [@nevoland/doc](https://github.com/nevoland/doc), so that nothing generated is committed:
+
+- `doc/v2/` holds the latest release of the major version 2, such as `v2.3.0`, and so on for each major version whose latest release has a `typedoc.config.cjs`, while `doc/next/` holds `main`. `doc/` forwards to the highest major version, or to `doc/next/` before the first release.
+- A menu on every page switches between these versions, staying on the same page when it exists there.
+- Each function, constant, type or class shows the version that added it, and the version that removed it when a later version no longer has it. Both come from the exports of the tags, so no `@since` needs to be written.
+- Each deployment restores the documentation of the previous one from the cache of GitHub Actions, and renders again only the versions whose documentation changed, usually `next` alone. After each stable release, "Publish release" starts "Publish demo", which renders the new release.
+
+<!-- /part:publish -->
+
 <!-- part:server -->
 
 The published application is static and calls the server at the first address set among:
@@ -214,6 +231,9 @@ Each pull request merged into `main`, into a maintenance branch such as `1.x` or
 - The `# Release notes` section of the pull request description becomes the notes of the GitHub release, on the `vX.Y.Z` tag of the version. Writing `BREAKING CHANGE` in it releases a major version.
 - The "Check release" workflow checks the title and release notes of each pull request, and shows in its summary whether merging releases a major, minor or patch version. In the merge queue, it passes without checking them again. The "Publish release" workflow releases on each push: it builds and publishes the package, and runs no tests, since the merge queue of `main`, or the up-to-date requirement of maintenance and prerelease branches, tested each commit as it lands (see [Repository setup](#repository-setup)).
 - Each release bumps the highest `vX.Y.Z` tag reachable from its commit. Once `npm run setup:github` has run, only admins and the `{{owner}}` app can create, move or delete `v*` tags, so "Publish release" creates them with the app's token.
+  <!-- part:client -->
+- After a stable release, "Publish release" starts "Publish demo" on `main`, so that the [documentation](#demo) shows the new version.
+  <!-- /part:client -->
 
 The [package.json](./package.json) stays at version `0.0.0` and flagged `private`. The workflow sets the version and removes the `private` flag at release time only, so the package is never mistakenly published by hand. Releases need a one-time setup: see [Repository setup](#repository-setup).
 
@@ -296,6 +316,6 @@ This repository is a template: [`@nevoland/create`](https://github.com/nevoland/
 
 Since every region is in the template at once, the template must be valid with all its regions, and each part of it must stay valid without them: the code in a region holds only what the others don't need, such as the `react` plugin of `oxlint.config.ts`, and Markdown lists keep their markers indented in the item before them, so that the formatter keeps the list tight.
 
-The "Template" workflow makes a project for each combination of the questions with `@nevoland/create`, then tests and builds it, and the `template` ruleset requires it.
+The "Template" workflow makes a project for each combination of the questions with `@nevoland/create`, then tests it, renders its documentation when it publishes a package, and builds its application when it has one, and the `template` ruleset requires it.
 
 <!-- /part:template -->
